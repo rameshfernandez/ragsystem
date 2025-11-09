@@ -12,3 +12,15 @@ Features
 - Persistent FAISS vector store
 - Modular architecture with clear separation (Ingestion, Guardrail, Retrieval, Response)
 - Works with Granite 3.3 (default) via Ollama
+
+SETUP
+1. Clone the repository
+```bash
+git clone https://github.com/rameshfernandez/ragsystem.git
+cd ragsystem
+
+2. Install dependencies
+3. Add sample documents
+4. Start Ollama
+5. Run the chatbot
+
