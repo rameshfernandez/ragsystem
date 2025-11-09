@@ -25,6 +25,16 @@ cd ragsystem
 4. Start Ollama
 5. Run the chatbot
 
+Folder Structure :
+
+rag-chatbot/
+├── app.py                # Main application
+├── sample_docs/          # PDF files to index
+├── faiss_db/             # Persistent FAISS index
+├── rag_system.log        # System logs
+├── requirements.txt
+└── README.md
+
 ```
 Few sample responses Screenshots:
 
