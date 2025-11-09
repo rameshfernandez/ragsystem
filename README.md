@@ -14,8 +14,9 @@ Features
 - Works with Granite 3.3 (default) via Ollama
 
 SETUP
+```
 1. Clone the repository
-```bash
+bash
 git clone https://github.com/rameshfernandez/ragsystem.git
 cd ragsystem
 
@@ -23,4 +24,13 @@ cd ragsystem
 3. Add sample documents
 4. Start Ollama
 5. Run the chatbot
+
+```
+Few sample responses Screenshots:
+
+<img width="1917" height="1010" alt="image" src="https://github.com/user-attachments/assets/3e7ab332-60eb-41d6-a8fb-b8bd1a095ce0" />
+<img width="1919" height="1009" alt="image" src="https://github.com/user-attachments/assets/9d0eae72-8b7f-4a19-9af1-b20c2e468a90" />
+follow-up question
+<img width="1776" height="533" alt="image" src="https://github.com/user-attachments/assets/5205dfb1-31fd-4066-b6eb-2eb251d0e08b" />
+
 
