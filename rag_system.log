@@ -1,0 +1,86 @@
+2025-11-09 12:41:07,661 | INFO | sentence_transformers.SentenceTransformer | Use pytorch device_name: cpu
+2025-11-09 12:41:07,661 | INFO | sentence_transformers.SentenceTransformer | Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2025-11-09 12:45:15,988 | INFO | RAGSystem | Created 9112 semantic-like chunks using sentence embedding distances
+2025-11-09 12:45:16,055 | INFO | RAGSystem | Optimized chunks: 8076/9112 retained
+2025-11-09 12:45:16,056 | INFO | RAGSystem | Creating FAISS vector store...
+2025-11-09 12:45:16,060 | INFO | RAGSystem | Preparing to embed 8076 chunks for FAISS.
+2025-11-09 12:47:47,318 | INFO | faiss.loader | Loading faiss with AVX512 support.
+2025-11-09 12:47:47,319 | INFO | faiss.loader | Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+2025-11-09 12:47:47,320 | INFO | faiss.loader | Loading faiss with AVX2 support.
+2025-11-09 12:47:47,391 | INFO | faiss.loader | Successfully loaded faiss with AVX2 support.
+2025-11-09 12:47:48,483 | INFO | RAGSystem | Initialized BM25 retriever with 8076 documents
+2025-11-09 12:47:48,484 | INFO | RAGSystem | FAISS index created and saved to D:\cplace_bot\ragchatbot\faiss_db
+2025-11-09 12:47:48,484 | INFO | RAGSystem | Initializing LLM...
+2025-11-09 12:47:48,485 | INFO | RAGSystem | System initialized successfully with FAISS
+2025-11-09 12:47:48,821 | INFO | RAGSystem | Starting Gradio interface...
+2025-11-09 12:47:50,156 | INFO | httpx | HTTP Request: GET http://127.0.0.1:7860/gradio_api/startup-events "HTTP/1.1 200 OK"
+2025-11-09 12:47:50,197 | INFO | httpx | HTTP Request: HEAD http://127.0.0.1:7860/ "HTTP/1.1 200 OK"
+2025-11-09 12:48:34,361 | INFO | RAGSystem | Processing query: 'features of claude 2
+
+'
+2025-11-09 12:48:34,410 | INFO | RAGSystem | Retrieved 10 relevant documents (threshold: 0.3)
+2025-11-09 12:48:34,411 | INFO | RAGSystem | Chunk 1 (score=0.46): Key Features of Claude 2 The following is a selection of the standout attributes that distinguish Cl...
+2025-11-09 12:48:34,411 | INFO | RAGSystem | Chunk 2 (score=0.46): With increased usage, Claude 2 continually refines and improves its capabilities....
+2025-11-09 12:48:34,412 | INFO | RAGSystem | Chunk 3 (score=0.45): Second, the principles are used to evaluate the performance of Claude 2....
+2025-11-09 12:48:43,178 | INFO | RAGSystem | Response generated in 8.82s | Relevance: 0.46
+2025-11-09 12:56:31,998 | INFO | sentence_transformers.SentenceTransformer | Use pytorch device_name: cpu
+2025-11-09 12:56:32,000 | INFO | sentence_transformers.SentenceTransformer | Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2025-11-09 12:56:39,897 | INFO | faiss.loader | Loading faiss with AVX512 support.
+2025-11-09 12:56:39,897 | INFO | faiss.loader | Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+2025-11-09 12:56:39,898 | INFO | faiss.loader | Loading faiss with AVX2 support.
+2025-11-09 12:56:40,294 | INFO | faiss.loader | Successfully loaded faiss with AVX2 support.
+2025-11-09 12:56:40,682 | INFO | RAGSystem | BM25 retriever initialized
+2025-11-09 12:56:40,683 | INFO | RAGSystem | System initialized successfully
+2025-11-09 12:56:42,352 | INFO | httpx | HTTP Request: GET http://127.0.0.1:7860/gradio_api/startup-events "HTTP/1.1 200 OK"
+2025-11-09 12:56:42,717 | INFO | httpx | HTTP Request: HEAD http://127.0.0.1:7860/ "HTTP/1.1 200 OK"
+2025-11-09 12:59:38,854 | INFO | sentence_transformers.SentenceTransformer | Use pytorch device_name: cpu
+2025-11-09 12:59:38,855 | INFO | sentence_transformers.SentenceTransformer | Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2025-11-09 12:59:45,557 | INFO | faiss.loader | Loading faiss with AVX512 support.
+2025-11-09 12:59:45,558 | INFO | faiss.loader | Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+2025-11-09 12:59:45,559 | INFO | faiss.loader | Loading faiss with AVX2 support.
+2025-11-09 12:59:45,593 | INFO | faiss.loader | Successfully loaded faiss with AVX2 support.
+2025-11-09 12:59:46,106 | INFO | RAGSystem | BM25 retriever initialized
+2025-11-09 12:59:46,107 | INFO | RAGSystem | System initialized successfully
+2025-11-09 12:59:47,767 | INFO | httpx | HTTP Request: GET http://127.0.0.1:7860/gradio_api/startup-events "HTTP/1.1 200 OK"
+2025-11-09 12:59:47,808 | INFO | httpx | HTTP Request: HEAD http://127.0.0.1:7860/ "HTTP/1.1 200 OK"
+2025-11-09 13:02:04,416 | INFO | sentence_transformers.SentenceTransformer | Use pytorch device_name: cpu
+2025-11-09 13:02:04,417 | INFO | sentence_transformers.SentenceTransformer | Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2025-11-09 13:02:10,749 | INFO | faiss.loader | Loading faiss with AVX512 support.
+2025-11-09 13:02:10,750 | INFO | faiss.loader | Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+2025-11-09 13:02:10,751 | INFO | faiss.loader | Loading faiss with AVX2 support.
+2025-11-09 13:02:10,805 | INFO | faiss.loader | Successfully loaded faiss with AVX2 support.
+2025-11-09 13:02:11,154 | INFO | RAGSystem | BM25 retriever initialized
+2025-11-09 13:02:12,683 | INFO | RAGSystem | System initialized successfully
+2025-11-09 13:02:14,417 | INFO | httpx | HTTP Request: GET http://127.0.0.1:7860/gradio_api/startup-events "HTTP/1.1 200 OK"
+2025-11-09 13:02:14,466 | INFO | httpx | HTTP Request: HEAD http://127.0.0.1:7860/ "HTTP/1.1 200 OK"
+2025-11-09 13:02:32,501 | INFO | httpx | HTTP Request: POST http://frdv00125:11434/api/generate "HTTP/1.1 200 OK"
+2025-11-09 13:04:12,755 | INFO | httpx | HTTP Request: POST http://frdv00125:11434/api/generate "HTTP/1.1 200 OK"
+2025-11-09 13:05:31,566 | INFO | httpx | HTTP Request: POST http://frdv00125:11434/api/generate "HTTP/1.1 200 OK"
+2025-11-09 13:27:36,156 | INFO | sentence_transformers.SentenceTransformer | Use pytorch device_name: cpu
+2025-11-09 13:27:36,156 | INFO | sentence_transformers.SentenceTransformer | Load pretrained SentenceTransformer: all-MiniLM-L6-v2
+2025-11-09 13:27:47,378 | WARNING | huggingface_hub.utils._http | '(ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=10)"), '(Request ID: be298f5f-c7e1-4d44-b6ce-eb8b6ec112d7)')' thrown while requesting HEAD https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/./modules.json
+2025-11-09 13:27:47,378 | WARNING | huggingface_hub.utils._http | Retrying in 1s [Retry 1/5].
+2025-11-09 13:27:55,056 | INFO | RAGSystem | Loading existing FAISS vector store...
+2025-11-09 13:27:55,068 | INFO | faiss.loader | Loading faiss with AVX512 support.
+2025-11-09 13:27:55,069 | INFO | faiss.loader | Could not load library with AVX512 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx512'")
+2025-11-09 13:27:55,070 | INFO | faiss.loader | Loading faiss with AVX2 support.
+2025-11-09 13:27:55,458 | INFO | faiss.loader | Successfully loaded faiss with AVX2 support.
+2025-11-09 13:27:55,860 | INFO | RAGSystem | Initialized BM25 retriever with 8076 documents
+2025-11-09 13:27:55,860 | INFO | RAGSystem | FAISS index loaded successfully.
+2025-11-09 13:27:55,861 | INFO | RAGSystem | Initializing LLM...
+2025-11-09 13:27:57,384 | INFO | RAGSystem | System initialized successfully with FAISS
+2025-11-09 13:27:57,740 | INFO | RAGSystem | Starting Gradio interface...
+2025-11-09 13:27:59,037 | INFO | httpx | HTTP Request: GET http://127.0.0.1:7860/gradio_api/startup-events "HTTP/1.1 200 OK"
+2025-11-09 13:27:59,365 | INFO | httpx | HTTP Request: HEAD http://127.0.0.1:7860/ "HTTP/1.1 200 OK"
+2025-11-09 13:37:37,571 | INFO | RAGSystem | Processing query: 'how do you calculate attention scores?'
+2025-11-09 13:37:37,644 | INFO | RAGSystem | Retrieved 10 relevant documents (threshold: 0.3)
+2025-11-09 13:37:37,644 | INFO | RAGSystem | Chunk 1 (score=0.49): Calculating Attention Scores • The attention function calculates attention scores, which measure the...
+2025-11-09 13:37:37,645 | INFO | RAGSystem | Chunk 2 (score=0.44): • The softmax function normalizes the attention scores, converting them into probabilities that sum ...
+2025-11-09 13:37:37,645 | INFO | RAGSystem | Chunk 3 (score=0.43): Dot Product and Scaling • The Scaled Dot-Product Attention computes attention scores by performing t...
+2025-11-09 13:37:41,651 | INFO | httpx | HTTP Request: POST http://frdv00125:11434/api/generate "HTTP/1.1 200 OK"
+2025-11-09 13:37:43,026 | INFO | RAGSystem | Response generated in 5.46s | Relevance: 0.49
