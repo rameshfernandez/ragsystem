@@ -1,0 +1,286 @@
+Building a production-ready pipeline for this use case requires a **Smart Routing (Detection)** strategy followed by **Deep Extraction (Parsing)**. 
+
+Since you might receive 20+ page PDFs, running your heavy MinerU OCR on every single page is expensive and slow. The best approach is to use a lightweight OCR (or a cropped version of your MinerU API) just to read the footers, identify the exact form pages, and *then* run the full MinerU extraction only on those specific pages.
+
+Here is the architecture and the production-ready Python pipeline.
+
+### 1. Architecture Overview
+
+1. **Ingestion & Splitting:** Convert the PDF into individual page images using `PyMuPDF`.
+2. **Smart Routing (Detection):** Crop the bottom 15% (footer region) of every page. Run a lightweight OCR (like local `Tesseract` or a fast API call) to read the pagination and version number.
+3. **Page Classification:** 
+   - If footer says `Page 1 of 1` -> **Cover Page** (Discard).
+   - If footer says `Page X of 4` (or 5) AND contains the valid `Template Version` -> **Form Page** (Keep).
+   - Otherwise -> **Supporting Document** (Discard).
+4. **Deep OCR:** Send *only* the classified Form Pages to the MinerU API for full layout and text extraction.
+5. **Parsing & Validation:** Map the extracted text/bounding boxes to your Pydantic data models.
+
+---
+
+### 2. Production-Ready Python Pipeline
+
+You will need the following dependencies:
+```bash
+pip install pymupdf pydantic httpx pytesseract pillow
+# Note: pytesseract requires Tesseract-OCR installed on your OS. 
+# If you prefer to use your MinerU API for the footer too, see the note in the Router class.
+```
+
+#### The Code
+
+```python
+import asyncio
+import io
+import logging
+import re
+from typing import List, Optional, Dict, Any
+from dataclasses import dataclass
+
+import fitz  # PyMuPDF
+import httpx
+import pytesseract
+from PIL import Image
+from pydantic import BaseModel, Field, ValidationError
+
+# Configure Production Logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger("BankFormPipeline")
+
+# ==========================================
+# 1. Data Models (Pydantic)
+# ==========================================
+class ExtractedBankForm(BaseModel):
+    """Define the exact fields you want to extract from the form."""
+    form_version: str = Field(..., description="Template version from footer")
+    applicant_name: Optional[str] = None
+    account_number: Optional[str] = None
+    date_of_birth: Optional[str] = None
+    # Add all other required fields here...
+
+class PageClassification(BaseModel):
+    page_number: int
+    page_type: str  # 'cover', 'form', 'support_doc', 'unknown'
+    is_form_page: bool
+    footer_text: str
+
+# ==========================================
+# 2. MinerU API Client
+# ==========================================
+class MinerUClient:
+    """Wrapper for your MinerU OCR API endpoint."""
+    
+    def __init__(self, api_url: str, api_key: str):
+        self.api_url = api_url
+        self.headers = {"Authorization": f"Bearer {api_key}"}
+        
+    async def extract_full_page(self, image_bytes: bytes) -> Dict[str, Any]:
+        """Sends full page image to MinerU. Returns structured JSON/Markdown."""
+        # TODO: Implement actual API call based on your MinerU endpoint specs
+        # This is a mock implementation.
+        logger.info("Calling MinerU API for full page extraction...")
+        await asyncio.sleep(0.5) # Simulate API latency
+        
+        # Mock response representing MinerU's structured output (text + bboxes)
+        return {
+            "text": "Full Name: John Doe\nDOB: 1990-01-01\nAccount: 123456789",
+            "layout": [
+                {"label": "Full Name", "text": "John Doe", "bbox": [100, 200, 300, 220]},
+                {"label": "DOB", "text": "1990-01-01", "bbox": [100, 250, 300, 270]},
+            ]
+        }
+
+    async def extract_footer_text(self, image_bytes: bytes) -> str:
+        """
+        Lightweight OCR just for the footer. 
+        PRODUCTION TIP: If MinerU is too slow/expensive for this, use local pytesseract.
+        """
+        # Using local pytesseract for speed and zero API cost on routing
+        img = Image.open(io.BytesIO(image_bytes))
+        text = pytesseract.image_to_string(img, config='--psm 6') # PSM 6 is good for single blocks
+        return text.strip()
+
+# ==========================================
+# 3. Document Router (Detection Logic)
+# ==========================================
+class DocumentRouter:
+    """Identifies which pages belong to the actual form."""
+    
+    def __init__(self, expected_form_version: str, expected_total_pages: int = 4):
+        self.expected_version = expected_form_version
+        self.expected_total_pages = expected_total_pages
+        # Regex to match "Page X of Y"
+        self.pagination_regex = re.compile(r"Page\s+(\d+)\s+of\s+(\d+)", re.IGNORECASE)
+
+    def _crop_footer(self, page: fitz.Page) -> bytes:
+        """Crops the bottom 15% of the page to isolate the footer."""
+        rect = page.rect
+        # Define footer region (bottom 15%)
+        footer_rect = fitz.Rect(0, rect.height * 0.85, rect.width, rect.height)
+        
+        # Render to image (DPI 150 is enough for footers, saves memory)
+        mat = fitz.Matrix(150/72, 150/72) 
+        pix = page.get_pixmap(matrix=mat, clip=footer_rect)
+        return pix.tobytes("png")
+
+    async def classify_pages(self, pdf_path: str, mineru_client: MinerUClient) -> List[PageClassification]:
+        """Iterates through PDF and classifies each page."""
+        doc = fitz.open(pdf_path)
+        classifications = []
+
+        for page_num in range(len(doc)):
+            page = doc[page_num]
+            footer_img_bytes = self._crop_footer(page)
+            
+            # Get footer text (using lightweight local OCR)
+            footer_text = await mineru_client.extract_footer_text(footer_img_bytes)
+            
+            page_type = "unknown"
+            is_form_page = False
+
+            # 1. Check for Cover Page
+            if re.search(r"Page\s+1\s+of\s+1", footer_text, re.IGNORECASE):
+                page_type = "cover"
+            
+            # 2. Check for Form Pages
+            else:
+                match = self.pagination_regex.search(footer_text)
+                if match:
+                    current_page = int(match.group(1))
+                    total_pages = int(match.group(2))
+                    
+                    # Verify it matches the expected form length and contains the version
+                    if total_pages == self.expected_total_pages and self.expected_version.lower() in footer_text.lower():
+                        page_type = "form"
+                        is_form_page = True
+                    else:
+                        page_type = "support_doc"
+                else:
+                    # No pagination found, likely a supporting document
+                    page_type = "support_doc"
+
+            classifications.append(PageClassification(
+                page_number=page_num + 1,
+                page_type=page_type,
+                is_form_page=is_form_page,
+                footer_text=footer_text
+            ))
+            logger.info(f"Page {page_num + 1} classified as: {page_type}")
+
+        doc.close()
+        return classifications
+
+# ==========================================
+# 4. Form Parser (Extraction Logic)
+# ==========================================
+class FormParser:
+    """Parses MinerU output into the Pydantic model."""
+    
+    def parse(self, mineru_outputs: List[Dict[str, Any]], form_version: str) -> ExtractedBankForm:
+        # Combine text from all form pages
+        full_text = "\n".join([out.get("text", "") for out in mineru_outputs])
+        layout_data = []
+        for out in mineru_outputs:
+            layout_data.extend(out.get("layout", []))
+
+        # Strategy 1: Coordinate/Label based extraction (Best for structured forms)
+        extracted_data = {"form_version": form_version}
+        for item in layout_data:
+            label = item.get("label", "").lower().strip(":")
+            value = item.get("text", "").strip()
+            
+            if "full name" in label or "applicant name" in label:
+                extracted_data["applicant_name"] = value
+            elif "dob" in label or "date of birth" in label:
+                extracted_data["date_of_birth"] = value
+            elif "account" in label:
+                extracted_data["account_number"] = value
+
+        # Strategy 2: Regex fallback if layout data is missing
+        if not extracted_data.get("applicant_name"):
+            name_match = re.search(r"Name[:\s]+([A-Za-z\s]+)", full_text)
+            if name_match: extracted_data["applicant_name"] = name_match.group(1).strip()
+            
+        # Validate and return
+        return ExtractedBankForm(**extracted_data)
+
+# ==========================================
+# 5. Main Orchestrator Pipeline
+# ==========================================
+class BankFormPipeline:
+    def __init__(self, mineru_api_url: str, mineru_api_key: str, form_version: str):
+        self.mineru_client = MinerUClient(mineru_api_url, mineru_api_key)
+        self.router = DocumentRouter(expected_form_version=form_version)
+        self.parser = FormParser()
+
+    async def process(self, pdf_path: str) -> ExtractedBankForm:
+        logger.info(f"Starting pipeline for {pdf_path}")
+        
+        # Step 1: Route and classify pages
+        classifications = await self.router.classify_pages(pdf_path, self.mineru_client)
+        form_pages = [c for c in classifications if c.is_form_page]
+        
+        if not form_pages:
+            raise ValueError("No valid form pages found in the document. Check footer pagination/version.")
+            
+        logger.info(f"Found {len(form_pages)} form pages. Proceeding to deep OCR.")
+
+        # Step 2: Deep OCR on ONLY the form pages using MinerU
+        doc = fitz.open(pdf_path)
+        mineru_outputs = []
+        
+        # Use asyncio.gather for concurrent API calls if your API allows it
+        tasks = []
+        for fp in form_pages:
+            page = doc[fp.page_number - 1]
+            # Render full page at high DPI for MinerU
+            mat = fitz.Matrix(300/72, 300/72) 
+            pix = page.get_pixmap(matrix=mat)
+            img_bytes = pix.tobytes("png")
+            tasks.append(self.mineru_client.extract_full_page(img_bytes))
+            
+        mineru_outputs = await asyncio.gather(*tasks)
+        doc.close()
+
+        # Step 3: Parse and validate
+        result = self.parser.parse(mineru_outputs, self.router.expected_version)
+        logger.info("Pipeline completed successfully.")
+        
+        return result
+
+# ==========================================
+# Execution Example
+# ==========================================
+async def main():
+    pipeline = BankFormPipeline(
+        mineru_api_url="https://your-mineru-endpoint.com/ocr",
+        mineru_api_key="your-api-key",
+        form_version="V2.4" # The specific version string you expect in the footer
+    )
+    
+    try:
+        extracted_data = await pipeline.process("bank_application_25pages.pdf")
+        print("\n--- EXTRACTED DATA ---")
+        print(extracted_data.model_dump_json(indent=2))
+    except ValidationError as e:
+        logger.error(f"Data validation failed: {e}")
+    except Exception as e:
+        logger.error(f"Pipeline failed: {e}", exc_info=True)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+### 3. Key Production Considerations
+
+1. **The "Smart Routing" Cost Saver:** 
+   In the `DocumentRouter`, I used `pytesseract` locally just to read the footer. If you are strictly required to use your MinerU API for *everything*, change `extract_footer_text` to send the cropped footer image to MinerU. However, using local Tesseract for the 15% footer crop will save you massive amounts of API credits and reduce latency.
+2. **Handling Rotated Pages:**
+   Scanned PDFs are often rotated. Before cropping the footer in `_crop_footer`, check `page.rotation`. If it's 90 or 270 degrees, adjust the `fitz.Rect` coordinates accordingly, or use `page.get_pixmap(..., rotate=0)` to force straight rendering.
+3. **Parsing Strategy (MinerU Output):**
+   MinerU is excellent at Layout Analysis (detecting tables, text blocks, and bounding boxes). 
+   * If your MinerU endpoint returns **Bounding Boxes (JSON)**: Use the `layout` parsing logic in the code. Find the bounding box of the label (e.g., "Date of Birth") and extract the text in the bounding box immediately to its right.
+   * If your MinerU endpoint only returns **Markdown/Text**: Rely heavily on Regex patterns or pass the extracted text to an LLM (like GPT-4o or Claude) with a strict JSON schema prompt to extract the fields.
+4. **Concurrency:**
+   The pipeline uses `asyncio.gather` to send the 4 form pages to the MinerU API concurrently. Ensure your MinerU API endpoint supports concurrent requests (check their rate limits) to reduce total processing time from ~4 seconds to ~1 second.
+5. **Idempotency & Caching:**
+   In a real production environment, hash the PDF file (e.g., SHA-256). Before running the pipeline, check your database/cache to see if this exact file has already been processed to avoid re-processing the same 20-page PDF if a user uploads it twice.
