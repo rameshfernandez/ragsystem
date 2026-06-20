@@ -1,0 +1,13 @@
+I have a new use case.
+Bank Account opening form usually 4 pages and 1 cover page.
+Users fill it and scan and upload along with some support documents. So the pdf file may contain more pages other than the actual form itself.
+there are different versions of form and cover page. We can get the form template version at the footer of each scanned page.
+Cover page usually page 1 of 1
+But template page might vary. But usually page 4 of 4.
+
+I have ocr api endpoint with mineru model.
+
+I want to extract form information.
+How do i detect the form exactly and then parse detail from the form.?
+For example the user might upload pdf with 20+ pages but the form could start at 4th page. And we dont need to parse the supporting documents as they are not needed. How do we do this using python?
+Can you help me with production ready pipeline
